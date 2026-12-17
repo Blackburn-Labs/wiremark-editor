@@ -8,15 +8,18 @@
  * Alt+1 through Alt+4 (Cmd+Option+1..4 on macOS). The inspector column contains
  * the outline tree and property inspector stacked vertically.
  */
-import { useRef } from 'react';
-import { useDispatch, useSelector } from 'react-redux';
+import { useEffect, useRef, useState } from 'react';
+import { useLoaderData } from 'react-router-dom';
+import { useDispatch, useSelector, useStore } from 'react-redux';
 import Box from '@mui/material/Box';
+import Alert from '@mui/material/Alert';
 
 import {
   selectEditorWidthPercent,
   selectVisiblePanes,
   setEditorWidthPercent,
 } from '../store/uiSlice.js';
+import { watchSharedDocuments } from '../store/sharedDocument.js';
 import EditorAppBar from '../components/layout/EditorAppBar.jsx';
 import ComponentDrawer from '../components/layout/ComponentDrawer.jsx';
 import PaneDivider from '../components/layout/PaneDivider.jsx';
@@ -30,6 +33,10 @@ const RAIL_WIDTH = 320;
 
 export default function EditorScreen() {
   const dispatch = useDispatch();
+  const store = useStore();
+  const initialShare = useLoaderData();
+  const [shareError, setShareError] = useState(initialShare.shareError);
+  useEffect(() => watchSharedDocuments(window, store, setShareError), [store]);
   const visiblePanes = useSelector(selectVisiblePanes);
   const editorWidthPercent = useSelector(selectEditorWidthPercent);
   const showComponents = visiblePanes.includes('components');
@@ -46,6 +53,11 @@ export default function EditorScreen() {
   return (
     <Box sx={{ display: 'flex', flexDirection: 'column', height: '100vh', overflow: 'hidden' }}>
       <EditorAppBar />
+      {shareError && (
+        <Alert severity="warning" onClose={() => setShareError(null)}>
+          {shareError} Your current document has been kept.
+        </Alert>
+      )}
 
       <Box sx={{ display: 'flex', flex: 1, minHeight: 0 }}>
         {showComponents && <ComponentDrawer />}

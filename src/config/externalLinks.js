@@ -17,6 +17,9 @@ export const DOCS_GETTING_STARTED_URL = 'https://docs.wiremark.dev/guides/gettin
 /** Wiremark component reference (Help menu). */
 export const DOCS_COMPONENTS_URL = 'https://docs.wiremark.dev/reference/components';
 
+/** How to share an editable snapshot or generate an editor link. */
+export const DOCS_SHARING_URL = 'https://docs.wiremark.dev/tools/sharing';
+
 /** Blackburn Labs marketing site, the project's sponsor (About dialog). */
 export const BLACKBURN_LABS_URL = 'https://blackburnlabs.com';
 

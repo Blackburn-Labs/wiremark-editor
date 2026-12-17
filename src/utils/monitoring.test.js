@@ -8,6 +8,7 @@ import {
   scrubBreadcrumb,
   scrubEvent,
   scrubSpan,
+  scrubSharedLinks,
   sentryDsn,
   sentryEnvironment,
   sentryRelease,
@@ -225,5 +226,70 @@ describe('scrubSpan', () => {
 
   it('tolerates a span with no attributes', () => {
     expect(scrubSpan({ name: 'x' })).toEqual({ name: 'x' });
+  });
+});
+
+
+describe('share-source telemetry privacy', () => {
+  const payload = 'v1.PRIVATE_SHARE_PAYLOAD';
+  const url = `https://editor.example/#wm=${payload}`;
+
+  it('strips URL fragments and query attributes from root and child spans', () => {
+    const span = scrubSpan({
+      is_segment: true,
+      name: `pageload ${url}`,
+      attributes: {
+        'sentry.op': 'pageload',
+        'url.full': url,
+        'url.original': { value: url, type: 'string' },
+        'url.fragment': { value: `wm=${payload}`, type: 'string' },
+        'url.query': 'private-query',
+        'http.url': url,
+        'url.path': '/',
+      },
+    });
+    expect(span.attributes).toEqual({
+      'sentry.op': 'pageload',
+      'url.full': 'https://editor.example/',
+      'url.original': { value: 'https://editor.example/', type: 'string' },
+      'http.url': 'https://editor.example/',
+      'url.path': '/',
+    });
+    expect(JSON.stringify(span)).not.toContain(payload);
+  });
+
+  it('redacts embedded URLs in error values, stack paths, extra data and breadcrumb messages', () => {
+    const event = scrubEvent({
+      request: { url },
+      exception: { values: [{
+        type: 'TypeError', value: `Could not load "${url}"`,
+        stacktrace: { frames: [{ abs_path: url, filename: url }] },
+      }] },
+      extra: { nested: [url, { message: encodeURIComponent(url) }] },
+      breadcrumbs: [{ category: 'navigation', message: url, data: { from: url, to: url } }],
+    });
+    expect(JSON.stringify(event)).not.toContain(payload);
+    expect(event.request.url).toBe('https://editor.example/');
+    expect(event.exception.values[0].type).toBe('TypeError');
+    expect(event.breadcrumbs[0].data).toEqual({ from: 'https://editor.example/', to: 'https://editor.example/' });
+  });
+
+  it('redacts explicit log bodies and wrapped log attributes', () => {
+    const log = scrubSharedLinks({
+      body: `Opening ${url}`,
+      attributes: { link: { value: url, type: 'string' } },
+      level: 'info',
+    });
+    expect(JSON.stringify(log)).not.toContain(payload);
+    expect(log.level).toBe('info');
+  });
+
+  it('handles cyclic telemetry without throwing and preserves unrelated diagnostics', () => {
+    const data = { message: 'ordinary diagnostic', count: 3, link: url, self: null };
+    data.self = data;
+    expect(scrubSharedLinks(data)).toBe(data);
+    expect(data.message).toBe('ordinary diagnostic');
+    expect(data.count).toBe(3);
+    expect(data.link).not.toContain(payload);
   });
 });

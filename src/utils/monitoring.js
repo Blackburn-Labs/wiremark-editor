@@ -116,7 +116,7 @@ export function scrubBreadcrumb(breadcrumb) {
       }
     }
   }
-  return breadcrumb;
+  return scrubSharedLinks(breadcrumb);
 }
 
 /**
@@ -141,7 +141,17 @@ const SENSITIVE_ATTRIBUTE_RE = /(^|\.)element$|(^|\.)source\.\d+$|selector|targe
 function scrubAttributeBag(bag) {
   if (!bag || typeof bag !== 'object') return;
   for (const key of Object.keys(bag)) {
-    if (SENSITIVE_ATTRIBUTE_RE.test(key)) delete bag[key];
+    if (SENSITIVE_ATTRIBUTE_RE.test(key) || /(?:^|[._])(?:query|query_string|fragment|hash)$/i.test(key)) {
+      delete bag[key];
+    } else if (/(?:url|uri|href)/i.test(key)) {
+      const value = attrValue(bag[key]);
+      if (typeof value === 'string') {
+        const wrapped = bag[key];
+        bag[key] = wrapped && typeof wrapped === 'object' && 'value' in wrapped
+          ? { ...wrapped, value: stripQueryAndHash(value) }
+          : stripQueryAndHash(value);
+      }
+    }
   }
 }
 
@@ -173,7 +183,7 @@ export function scrubSpan(span) {
   }
   scrubAttributeBag(s.attributes);
   scrubAttributeBag(s.data);
-  return span;
+  return scrubSharedLinks(span);
 }
 
 /** Placeholder for a redacted `WiremarkError` message. */
@@ -227,5 +237,28 @@ export function scrubEvent(event) {
 
   scrubAttributeBag(e.contexts?.trace?.data);
 
-  return event;
+  return scrubSharedLinks(event);
+}
+
+/**
+ * Redact embedded share URLs wherever telemetry places them: nested errors,
+ * span names, log bodies, and wrapped attributes. This only sees telemetry
+ * objects; it never alters document state or the user's share link.
+ * @template T
+ * @param {T} value
+ * @returns {T}
+ */
+export function scrubSharedLinks(value) {
+  const seen = new WeakSet();
+  /** @param {any} item @returns {any} */
+  function visit(item) {
+    if (typeof item === 'string') {
+      return item.replace(/([#?&]|%23|%3f|%26)wm(=|%3d)[^\s"'<>]*/gi, '$1wm$2[redacted]');
+    }
+    if (!item || typeof item !== 'object' || seen.has(item)) return item;
+    seen.add(item);
+    for (const key of Object.keys(item)) item[key] = visit(item[key]);
+    return item;
+  }
+  return visit(value);
 }

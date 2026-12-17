@@ -2,6 +2,30 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
+    <script>
+      // Own the share fragment before analytics runs, including same-tab
+      // navigation. Later listeners must not see raw URLs in history events.
+      (function () {
+        function hasShare(url) {
+          return new URLSearchParams(url.hash.slice(1)).has('wm');
+        }
+        function captureShare(event) {
+          var currentUrl = new URL(window.location.href);
+          var eventUrl = event && event.newURL ? new URL(event.newURL) : currentUrl;
+          if (!hasShare(eventUrl)) return;
+          if (event) event.stopImmediatePropagation();
+          // popstate may already have consumed this hashchange's newURL.
+          if (!hasShare(currentUrl)) return;
+          window.__wmInitialShareUrl = currentUrl.href;
+          currentUrl.hash = '';
+          window.history.replaceState(window.history.state, '', currentUrl.href);
+          window.dispatchEvent(new Event('wiremark:share-link'));
+        }
+        window.addEventListener('popstate', captureShare, true);
+        window.addEventListener('hashchange', captureShare, true);
+        captureShare();
+      })();
+    </script>
     <!-- Google Tag Manager (Google Ads). Kept as high in <head> as possible per Google's install instructions. -->
     <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-WTW39DPJ"></script>
     <script>

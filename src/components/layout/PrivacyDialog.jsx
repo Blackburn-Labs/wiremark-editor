@@ -45,11 +45,20 @@ export default function PrivacyDialog({ open, onClose }) {
         <Stack spacing={2}>
           <Typography>
             <strong>Your documents stay on your device.</strong> While you are
-            editing, your documents lives only in this app&apos;s memory -- it is
-            never sent to a server, stored in the page URL, or written to your
-            browser&apos;s storage. The only saved copy is the{' '}
-            <code>.wiremark</code> file you choose to save to your own machine
+            editing, your document lives only in this app&apos;s memory. It is
+            not uploaded or written to your browser&apos;s storage. You can save a{' '}
+            <code>.wiremark</code> file to your own machine
             (or wherever you keep your files).
+          </Typography>
+
+          <Typography>
+            Share links contain a compressed copy of your document. Anyone with
+            the link can read and edit that copy. The document is kept in the URL
+            fragment, which is not sent in the request to our server. Incoming
+            share links are removed from the address bar before analytics loads;
+            links opened in this tab are also kept out of analytics/history events.
+            Refreshing afterwards starts a new document; save a file or keep the
+            share link if you want to return to it.
           </Typography>
 
           <Typography>

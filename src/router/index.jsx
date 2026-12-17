@@ -14,6 +14,14 @@ import App from '../App.jsx';
 import EditorScreen from '../screens/EditorScreen.jsx';
 import ErrorScreen from '../screens/ErrorScreen.jsx';
 import { isMonitoringEnabled } from '../utils/monitoring.js';
+import { store } from '../store/index.js';
+import { loadSharedDocument } from '../store/sharedDocument.js';
+
+// index.html consumes #wm= before analytics runs. Capture the launch URL once;
+// never reload it over subsequent edits.
+const launchWindow = /** @type {Window & { __wmInitialShareUrl?: string }} */ (window);
+const initialShareUrl = launchWindow.__wmInitialShareUrl ?? window.location.href;
+delete launchWindow.__wmInitialShareUrl;
 
 const createRouter = isMonitoringEnabled()
   ? wrapCreateBrowserRouter(createBrowserRouter)
@@ -25,7 +33,14 @@ export const router = createRouter(
       path: '/',
       element: <App />,
       errorElement: <ErrorScreen />,
-      children: [{ index: true, element: <EditorScreen />, errorElement: <ErrorScreen /> }],
+      hydrateFallbackElement: <div role="status">Opening wireframe...</div>,
+      children: [{
+        index: true,
+        loader: () => loadSharedDocument(initialShareUrl, store),
+        shouldRevalidate: () => false,
+        element: <EditorScreen />,
+        errorElement: <ErrorScreen />,
+      }],
     },
   ],
   { basename: import.meta.env.BASE_URL?.replace(/\/$/, '') || '/' },
