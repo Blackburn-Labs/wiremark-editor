@@ -46,6 +46,7 @@ import DownloadIcon from '@mui/icons-material/Download';
 import FileDownloadIcon from '@mui/icons-material/FileDownload';
 import ChevronRightIcon from '@mui/icons-material/ChevronRight';
 import TuneIcon from '@mui/icons-material/Tune';
+import ShareIcon from '@mui/icons-material/Share';
 import Snackbar from '@mui/material/Snackbar';
 
 import {
@@ -71,6 +72,7 @@ import DocumentPropertiesDialog from '../../features/document/DocumentProperties
 import { EVENTS } from '../../utils/analytics.js';
 import useTrack from '../../hooks/useTrack.js';
 import ConfirmDialog from '../common/ConfirmDialog.jsx';
+import ShareDialog from './ShareDialog.jsx';
 
 export default function FileMenu({ anchorEl, open, onClose }) {
   const dispatch = useDispatch();
@@ -81,6 +83,7 @@ export default function FileMenu({ anchorEl, open, onClose }) {
   const hasHandle = useSelector(selectHasHandle);
   const fontSource = useSelector(selectFontSource);
   const [docPropsOpen, setDocPropsOpen] = useState(false);
+  const [shareOpen, setShareOpen] = useState(false);
   const [exportNotice, setExportNotice] = useState(/** @type {string|null} */ (null));
 
   const [exportAnchor, setExportAnchor] = useState(null);
@@ -243,6 +246,12 @@ export default function FileMenu({ anchorEl, open, onClose }) {
             <ListItemText>Save As...</ListItemText>
           </MenuItem>
         )}
+        <MenuItem onClick={() => { closeAll(); setShareOpen(true); }}>
+          <ListItemIcon>
+            <ShareIcon fontSize="small" />
+          </ListItemIcon>
+          <ListItemText>Share link...</ListItemText>
+        </MenuItem>
         <Divider />
         <MenuItem
           onClick={() => {
@@ -280,6 +289,7 @@ export default function FileMenu({ anchorEl, open, onClose }) {
       </Menu>
 
       <DocumentPropertiesDialog open={docPropsOpen} onClose={() => setDocPropsOpen(false)} />
+      <ShareDialog open={shareOpen} source={source} onClose={() => setShareOpen(false)} />
 
       <Snackbar
         open={exportNotice !== null}

@@ -17,6 +17,7 @@ import Button from '@mui/material/Button';
 import BugReportIcon from '@mui/icons-material/BugReport';
 import MenuBookIcon from '@mui/icons-material/MenuBook';
 import WidgetsIcon from '@mui/icons-material/Widgets';
+import ShareIcon from '@mui/icons-material/Share';
 import InfoIcon from '@mui/icons-material/Info';
 import SecurityIcon from '@mui/icons-material/Security';
 import OpenInNewIcon from '@mui/icons-material/OpenInNew';
@@ -28,6 +29,7 @@ import {
   ISSUES_URL,
   DOCS_GETTING_STARTED_URL,
   DOCS_COMPONENTS_URL,
+  DOCS_SHARING_URL,
 } from '../../config/externalLinks.js';
 
 const LINKS = [
@@ -48,6 +50,12 @@ const LINKS = [
     label: 'Component Reference',
     href: DOCS_COMPONENTS_URL,
     Icon: WidgetsIcon,
+  },
+  {
+    key: 'sharing',
+    label: 'Sharing & Editing Online',
+    href: DOCS_SHARING_URL,
+    Icon: ShareIcon,
   },
 ];
 

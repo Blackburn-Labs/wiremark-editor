@@ -23,6 +23,7 @@ import {
   scrubBreadcrumb,
   scrubEvent,
   scrubSpan,
+  scrubSharedLinks,
   sentryDsn,
   sentryEnvironment,
   sentryRelease,
@@ -59,5 +60,6 @@ if (isMonitoringEnabled()) {
     beforeBreadcrumb: scrubBreadcrumb,
     beforeSend: scrubEvent,
     beforeSendSpan: scrubSpan,
+    beforeSendLog: scrubSharedLinks,
   });
 }
