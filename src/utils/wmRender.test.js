@@ -87,3 +87,37 @@ describe('safeRender', () => {
     expect(plainBad.svg).not.toContain('data-wm-line');
   });
 });
+
+describe('Core 0.3 compatibility', () => {
+  it('renders nested controls in table cells with interactive source handles', () => {
+    const source = 'Wireframe\n  Table\n    TableRow\n      TableCell\n        TextField "Email" value="ada@example.com"\n      TableCell align=right\n        Button "Disable" outlined\n';
+    const result = safeRender(source, 'light', { interactive: true });
+    expect(result.error).toBeNull();
+    expect(result.diagnostics).toEqual([]);
+    expect(result.svg).toContain('ada@example.com');
+    expect(result.svg).toContain('>Disable</text>');
+    expect(result.svg).toMatch(/data-wm-line="7"[^>]*data-wm-component="Button"/);
+    expect(result.svg).not.toContain('>Cell</text>');
+  });
+
+  it('keeps leaf-child warning source locations for the diagnostics panel', () => {
+    const result = safeRender('Wireframe\n  Button "Save"\n    Typography "Ignored"\n');
+    expect(result.error).toBeNull();
+    expect(result.diagnostics).toEqual([expect.objectContaining({ line: 2, severity: 'warning', message: expect.stringMatching(/leaf|children/i) })]);
+  });
+
+  it('renders branching flows in light and dark without leaking preview handles into exports', () => {
+    const source = 'Flow TD\nWireframe #login\n  Button "Sign in" to=#members,#admins\nWireframe #members\n  Button "Sign out" to=#login\n  Button "Switch account" to=#login\nWireframe #admins\n  Button "Sign out" to=#login\n';
+    for (const theme of ['light', 'dark']) {
+      const preview = safeRender(source, theme, { interactive: true });
+      expect(preview.error).toBeNull();
+      expect(preview.diagnostics).toEqual([]);
+      expect(preview.svg).toContain('data-wm-targets="[&quot;members&quot;,&quot;admins&quot;]"');
+      expect(preview.svg).toContain('Sign out / Switch account');
+      expect(preview.svg).not.toMatch(/NaN|Infinity/);
+      const exported = safeRender(source, theme);
+      expect(exported.error).toBeNull();
+      expect(exported.svg).not.toContain('data-wm-line');
+    }
+  });
+});

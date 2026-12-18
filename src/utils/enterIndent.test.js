@@ -50,3 +50,7 @@ describe('enterIndent', () => {
     expect(enterIndent('\tButton "Hi"', true)).toBe('  ');
   });
 });
+
+it('indents into TableCell now that it accepts nested controls', () => {
+  expect(enterIndent('      TableCell', true)).toBe('        ');
+});

@@ -10,12 +10,12 @@ const meta = {
 
 export default meta;
 
-function Interactive({ initial }) {
+function Interactive({ initial, multiple = false }) {
   const [value, setValue] = useState(initial);
   return (
     <Box sx={{ width: 320 }}>
       <IdRefControl
-        field={{ name: 'to' }}
+        field={{ name: 'to', multiple }}
         value={value}
         idOptions={['home', 'settings', 'profile', 'editor']}
         onChange={setValue}
@@ -30,4 +30,8 @@ export const Empty = {
 
 export const WithSelection = {
   render: () => <Interactive initial="settings" />,
+};
+
+export const MultipleDestinations = {
+  render: () => <Interactive initial="#home,#settings" multiple />,
 };

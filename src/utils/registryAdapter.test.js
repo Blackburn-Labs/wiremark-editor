@@ -236,3 +236,15 @@ describe('unknown/partial component tolerance (regression: live-edit crash)', ()
     });
   }
 });
+
+describe('Core 0.3 metadata', () => {
+  it('exposes TableCell as a text container', () => {
+    expect(flagsFor('TableCell')).toMatchObject({ container: true, text: true });
+  });
+
+  it('marks only multi-reference fields for multiple selection', () => {
+    const fields = Object.fromEntries(fieldsFor('Button').map((f) => [f.name, f]));
+    expect(fields.to.multiple).toBe(true);
+    expect(fields.background?.multiple).not.toBe(true);
+  });
+});

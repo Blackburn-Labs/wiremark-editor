@@ -212,11 +212,14 @@ export function analyzeCompletion(input) {
     const key = fragment.slice(0, eq);
     const value = fragment.slice(eq + 1);
 
-    // idref: any value starting with '#' (covers to=#, href=#, and bare #...).
-    if (value.startsWith('#')) {
+    // Navigation lists complete only the target after the last comma.
+    // CodeMirror replaces `token`, so earlier destinations stay intact.
+    const navigation = key === 'to' || key === 'href';
+    const target = navigation ? value.slice(value.lastIndexOf(',') + 1) : value;
+    if (target.startsWith('#') || (navigation && value.includes(','))) {
       return {
         kind: 'idref',
-        token: value,
+        token: target,
         componentName: component,
         propName: key,
         options: idsFromText(docText).map((id) => `#${id}`),
