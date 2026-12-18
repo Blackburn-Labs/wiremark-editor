@@ -39,10 +39,17 @@ export default defineConfig({
     react(),
     VitePWA({
       registerType: 'autoUpdate',
+      // main.jsx registers explicitly with a handled diagnostic path. The
+      // default injected registerSW.js leaves registration rejections uncaught.
+      injectRegister: false,
       // No service-worker source maps: when the Sentry build sets
       // build.sourcemap, workbox would otherwise emit sw.js.map AFTER Sentry's
       // post-upload map cleanup, leaving it publicly served.
       workbox: {
+        // Explicit registration disables the plugin's automatic defaults for
+        // these flags. Preserve autoUpdate activation and client takeover.
+        skipWaiting: true,
+        clientsClaim: true,
         sourcemap: false,
         // Online fonts (Document properties): only ever requested from the font
         // service the user picked, and only the font they picked. Keep each file
