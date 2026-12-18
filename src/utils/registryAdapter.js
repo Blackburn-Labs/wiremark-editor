@@ -52,6 +52,7 @@ const UNIVERSAL_PROP_NAMES = new Set([
  * @property {'text'|'select'|'switch'|'number'|'icon'|'idref'} control UI control
  * @property {string} type the underlying core PropDef type
  * @property {string[]} [values] enum values (only for `select`)
+ * @property {boolean} [multiple] allows a comma-separated list of references
  * @property {*} [default] the prop's default value, when present
  * @property {'universal'|'component'} group grouping for form layout
  */
@@ -159,6 +160,7 @@ export function fieldsFor(name) {
       type: propDef.type,
       group: UNIVERSAL_PROP_NAMES.has(propName) ? 'universal' : 'component',
     };
+    if (propDef.multiple === true) field.multiple = true;
     if (propDef.type === 'enum') {
       // Seed the select with the enum domain (default to empty if absent).
       field.values = Array.isArray(propDef.values) ? [...propDef.values] : [];

@@ -106,6 +106,13 @@ training data):
    an SVG used as an image can't see the page's fonts. svg2pdf can't use
    embedded fonts, so PDF export stays on the plain render.
 
+8. **Core 0.3 compatibility.** `TableCell` is a row container, so child editing
+   and Enter indentation must follow its registry flags. Navigation `to`/`href`
+   accepts comma-separated destinations: the registry's `multiple` flag drives
+   the inspector's multi-select, and completion replaces only the current
+   destination after the last comma. Soft diagnostics locate their source in
+   `loc.line`; `safeRender` maps that into the editor's `line` field.
+
 ## Two parsers — don't confuse them
 
 | | `@wiremark/core` `parse()` | our `utils/wmParser.parse()` |

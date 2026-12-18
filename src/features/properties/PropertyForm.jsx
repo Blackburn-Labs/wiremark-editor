@@ -191,6 +191,8 @@ export default function PropertyForm({ element, idOptions = [], onChangeTokens }
       return;
     }
     const str = newValue == null ? '' : String(newValue);
+    // Preserve an existing alias (such as href) when editing its canonical field.
+    const propKey = element?.getToken(field.name)?.key ?? field.name;
     // A prop can currently be set by a keyless token (e.g. the `body2` in
     // `Typography "Hi" body2` fills the `variant` slot). Find it so we update it
     // in place instead of appending a conflicting `variant=...` keyed token.
@@ -198,10 +200,10 @@ export default function PropertyForm({ element, idOptions = [], onChangeTokens }
       ? element.keylessIndexFor(field.name)
       : -1;
     if (str === '') {
-      onChangeTokens(clearProp(tokens, field.name, keylessIndex));
+      onChangeTokens(clearProp(tokens, propKey, keylessIndex));
       return;
     }
-    onChangeTokens(setProp(tokens, field.name, str, {
+    onChangeTokens(setProp(tokens, propKey, str, {
       quoted: needsQuoting(str),
       keylessIndex,
       keepKeyless: keylessIndex >= 0 && canStayKeyless(field, str),

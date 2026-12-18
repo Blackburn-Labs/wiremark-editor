@@ -76,7 +76,8 @@ export function safeRender(source, theme = 'light', options = {}) {
 
 /**
  * Coerce core's soft-warning diagnostics into our `Diagnostic` shape. Core's
- * warnings already carry `{ line, severity, message }`-ish data, but be
+ * warnings carry `{ loc: { line }, severity, message }`; also accept a direct
+ * `line` from older/alternate callers. Be
  * defensive: this is the only place the editor reads them.
  * @param {unknown} raw
  * @returns {Diagnostic[]}
@@ -85,7 +86,9 @@ function normalizeDiagnostics(raw) {
   if (!Array.isArray(raw)) return [];
   return raw.map((d) => {
     const item = /** @type {Record<string, unknown>} */ (d || {});
-    const line = typeof item.line === 'number' ? item.line : undefined;
+    const loc = /** @type {{ line?: unknown }|undefined} */ (item.loc);
+    const line = typeof item.line === 'number' ? item.line
+      : typeof loc?.line === 'number' ? loc.line : undefined;
     const severity = item.severity === 'error' ? 'error' : 'warning';
     const message = typeof item.message === 'string' ? item.message : String(item.message ?? '');
     return { line, severity, message };

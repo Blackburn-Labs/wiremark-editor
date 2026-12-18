@@ -226,3 +226,29 @@ describe('analyzeCompletion -- robustness', () => {
     expect(r.token).toBe('');
   });
 });
+
+describe('branching navigation completion', () => {
+  const doc = 'Wireframe #members\nWireframe #admins\nWireframe #settings\n';
+
+  it.each(['to', 'href'])('preserves earlier targets when completing %s', (key) => {
+    const line = `  Button "Continue" ${key}=#members,#ad`;
+    const r = analyzeCompletion(atEnd(line, doc));
+    expect(r.kind).toBe('idref');
+    expect(r.token).toBe('#ad');
+    expect(r.options).toContain('#admins');
+    expect(line.slice(0, line.length - r.token.length) + '#admins')
+      .toBe(`  Button "Continue" ${key}=#members,#admins`);
+  });
+
+  it.each(['#members,', 'members,', '#members,#admins,', '#members,se'])('offers the next target after %s', (value) => {
+    const r = analyzeCompletion(atEnd(`  Button to=${value}`, doc));
+    expect(r.kind).toBe('idref');
+    expect(r.token).toBe(value.slice(value.lastIndexOf(',') + 1));
+    expect(r.options).toContain('#settings');
+  });
+
+  it('keeps single-reference fields as a single replacement', () => {
+    const r = analyzeCompletion(atEnd('Wireframe background=#members,#ad', doc));
+    expect(r.token).toBe('#members,#ad');
+  });
+});
