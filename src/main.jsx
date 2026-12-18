@@ -17,7 +17,7 @@ import { createRoot } from 'react-dom/client';
 import { Provider } from 'react-redux';
 import { RouterProvider } from 'react-router-dom';
 import { AptabaseProvider } from '@aptabase/react';
-import { reactErrorHandler } from '@sentry/react';
+import { captureException, reactErrorHandler } from '@sentry/react';
 
 import '@fontsource/roboto/300.css';
 import '@fontsource/roboto/400.css';
@@ -29,6 +29,7 @@ import ThemeModeProvider from './theme/ThemeModeProvider.jsx';
 import router from './router/index.jsx';
 import { aptabaseKey, isAnalyticsEnabled } from './utils/analytics.js';
 import { isMonitoringEnabled } from './utils/monitoring.js';
+import { registerServiceWorker } from './utils/serviceWorker.js';
 
 const container = document.getElementById('root');
 if (!container) throw new Error('Root container #root not found');
@@ -69,3 +70,15 @@ createRoot(container, rootOptions).render(
     )}
   </StrictMode>,
 );
+
+if (import.meta.env.PROD) {
+  registerServiceWorker({
+    onError: isMonitoringEnabled()
+      ? (error, context) => captureException(error, {
+          level: 'warning',
+          tags: { feature: 'service-worker', operation: 'registration' },
+          contexts: { service_worker: context },
+        })
+      : undefined,
+  });
+}

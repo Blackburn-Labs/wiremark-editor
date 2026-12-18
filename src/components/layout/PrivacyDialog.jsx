@@ -90,7 +90,11 @@ export default function PrivacyDialog({ open, onClose }) {
             <ExternalLink href={SENTRY_PRIVACY_URL}>Sentry</ExternalLink> so we can
             fix it. Reports contain only technical details: the error type, where in
             the app&apos;s code it happened, your browser and operating system, and
-            the app version. They never include your document&apos;s content or file
+            the app version. If offline support fails to start, reports also include
+            basic browser state (such as online status and whether the app is embedded)
+            and the status and content type from a separate check of the app&apos;s
+            service-worker script. That check sends no cookies or referrer and does
+            not read the response body. Reports never include your document&apos;s content or file
             names, and reporting is configured not to collect your IP address or any
             information that identifies you.
           </Typography>
